@@ -1,0 +1,30 @@
+services:
+  api:
+    build:
+      context: ./server
+      dockerfile: Dockerfile
+    container_name: election-poll-api
+    ports:
+      - "3001:3001"
+    environment:
+      - SESSION_SECRET=${SESSION_SECRET:-docker-session-secret}
+      - JWT_SECRET=${JWT_SECRET:-docker-jwt-secret}
+      - ADMIN_USERNAME=${ADMIN_USERNAME:-admin}
+      - ADMIN_PASSWORD=${ADMIN_PASSWORD:-admin123}
+    volumes:
+      - poll-data:/data
+    restart: unless-stopped
+
+  web:
+    build:
+      context: ./client
+      dockerfile: Dockerfile
+    container_name: election-poll-web
+    ports:
+      - "8080:80"
+    depends_on:
+      - api
+    restart: unless-stopped
+
+volumes:
+  poll-data:
